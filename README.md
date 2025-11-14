@@ -1,97 +1,86 @@
-# Task Manager Frontend
+# Task Manager - Frontend
 
-A modern task management application built with React, Vite, and Tailwind CSS.
-
-## Features
-
-- User authentication (Register/Login)
-- Task CRUD operations
-- Task filtering and sorting
-- Priority levels (High, Medium, Low)
-- Due date tracking
-- Task completion status
-- Responsive design
-- Modern UI with animations
+React + Vite frontend application for Task Manager.
 
 ## Tech Stack
+- React 19
+- Vite
+- React Router
+- TanStack Query
+- Axios
+- Tailwind CSS
+- Lucide Icons
 
-- **React 19** - UI library
-- **Vite** - Build tool
-- **Tailwind CSS** - Styling
-- **React Router** - Routing
-- **Axios** - HTTP client
-- **TanStack Query** - Data fetching
-- **Sonner** - Toast notifications
-- **Lucide React** - Icons
-- **date-fns** - Date formatting
+## Environment Variables
 
-## Setup
+Create a `.env` file in the frontend directory with the following variable:
 
-1. Install dependencies:
-```bash
-npm install
+```
+VITE_API_URL=https://your-backend-url.vercel.app/api
 ```
 
-2. Create a `.env` file in the frontend directory:
-```env
+**Important**: For local development, use:
+```
 VITE_API_URL=http://localhost:3000/api
 ```
 
-3. Start the development server:
+## Local Development
+
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
 ```
 
-## Project Structure
+## Vercel Deployment
 
+### Step 1: Push to GitHub
+1. Initialize git repository (if not already done)
+2. Push frontend folder to GitHub repository
+
+### Step 2: Deploy to Vercel
+1. Go to [Vercel Dashboard](https://vercel.com)
+2. Click "New Project"
+3. Import your GitHub repository (frontend folder)
+4. Configure project:
+   - **Framework Preset**: Vite
+   - **Root Directory**: `./frontend` (if deploying from monorepo) or leave empty if separate repo
+   - **Build Command**: `npm run build` (auto-detected)
+   - **Output Directory**: `dist` (auto-detected)
+5. Add Environment Variable:
+   - `VITE_API_URL`: Your backend Vercel URL + `/api` (e.g., `https://your-backend.vercel.app/api`)
+6. Click "Deploy"
+
+### Step 3: Update Backend CORS
+After frontend deployment, update your backend's `FRONTEND_URL` environment variable in Vercel to your frontend URL:
 ```
-src/
-├── components/          # Reusable UI components
-│   ├── ui/            # Base UI components (shadcn/ui style)
-│   ├── TaskCard.jsx
-│   ├── TaskDialog.jsx
-│   ├── TaskStats.jsx
-│   └── ProtectedRoute.jsx
-├── contexts/           # React contexts
-│   └── AuthContext.jsx
-├── hooks/              # Custom React hooks
-│   └── useTasks.js
-├── pages/              # Page components
-│   ├── Login.jsx
-│   ├── Register.jsx
-│   ├── Dashboard.jsx
-│   ├── Settings.jsx
-│   └── NotFound.jsx
-├── services/           # API services
-│   └── api.js
-├── utils/              # Utility functions
-│   └── cn.js
-├── App.jsx
-├── main.jsx
-└── index.css
+FRONTEND_URL=https://your-frontend.vercel.app
 ```
-
-## API Integration
-
-The frontend connects to the backend API at the URL specified in `VITE_API_URL`.
-
-### Endpoints Used:
-- `POST /api/user/register` - User registration
-- `POST /api/user/login` - User login
-- `GET /api/user/me` - Get current user
-- `PUT /api/user/profile` - Update profile
-- `PUT /api/user/password` - Change password
-- `GET /api/tasks/gp` - Get all tasks
-- `POST /api/tasks/gp` - Create task
-- `GET /api/tasks/:id/gp` - Get task by ID
-- `PUT /api/tasks/:id/gp` - Update task
-- `DELETE /api/tasks/:id/gp` - Delete task
 
 ## Build
 
-To build for production:
 ```bash
 npm run build
 ```
 
 The build output will be in the `dist` directory.
+
+## Project Structure
+
+```
+src/
+├── components/     # Reusable components
+├── contexts/       # React contexts (AuthContext)
+├── hooks/          # Custom hooks
+├── pages/          # Page components
+├── services/       # API services
+└── utils/          # Utility functions
+```
+
+## Notes
+- All API calls are made through `src/services/api.js`
+- Authentication state is managed via `AuthContext`
+- Protected routes use `ProtectedRoute` component
+- The app uses React Query for data fetching and caching
