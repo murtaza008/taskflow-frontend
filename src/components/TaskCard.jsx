@@ -15,7 +15,11 @@ export const TaskCard = ({ task, onEdit, onDelete, onToggleComplete, viewMode })
 
   if (viewMode === 'list') {
     return (
-      <Card className={`transition-all hover:shadow-lg animate-scale-in ${task.completed ? 'opacity-60' : ''}`}>
+      <Card
+        className={`transition-all hover:shadow-lg animate-scale-in ${
+          task.completed ? 'opacity-60' : ''
+        } ${isOverdue ? 'border-destructive/40 ring-1 ring-destructive/30' : ''}`}
+      >
         <CardContent className="p-4">
           <div className="flex items-center gap-4">
             <Checkbox
@@ -70,7 +74,11 @@ export const TaskCard = ({ task, onEdit, onDelete, onToggleComplete, viewMode })
   }
 
   return (
-    <Card className={`transition-all hover:shadow-lg animate-scale-in ${task.completed ? 'opacity-60' : ''}`}>
+    <Card
+      className={`transition-all hover:shadow-lg animate-scale-in ${
+        task.completed ? 'opacity-60' : ''
+      } ${isOverdue ? 'border-destructive/40 ring-1 ring-destructive/30' : ''}`}
+    >
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2 flex-1 min-w-0">

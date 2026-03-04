@@ -7,9 +7,11 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TaskCard } from '@/components/TaskCard';
 import { TaskDialog } from '@/components/TaskDialog';
+import { LoadingScreen } from '@/components/LoadingScreen';
 import { TaskStats } from '@/components/TaskStats';
-import { Plus, Search, Settings, LogOut, Grid3X3, List } from 'lucide-react';
+import { Plus, Search, Settings, LogOut, Grid3X3, List, CalendarRange } from 'lucide-react';
 import { toast } from 'sonner';
+import { isToday, isThisWeek } from 'date-fns';
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
@@ -21,6 +23,7 @@ const Dashboard = () => {
   const [filterStatus, setFilterStatus] = useState('all');
   const [sortBy, setSortBy] = useState('createdAt');
   const [viewMode, setViewMode] = useState('grid');
+  const [dateFilter, setDateFilter] = useState('all');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
@@ -56,6 +59,8 @@ const Dashboard = () => {
     deleteTask(id);
   };
 
+  const now = new Date();
+
   const filteredAndSortedTasks = tasks
     .filter(task => {
       const matchesSearch = task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -64,7 +69,17 @@ const Dashboard = () => {
       const matchesStatus = filterStatus === 'all' || 
                            (filterStatus === 'completed' && task.completed) ||
                            (filterStatus === 'pending' && !task.completed);
-      return matchesSearch && matchesPriority && matchesStatus;
+      const hasDueDate = !!task.dueDate;
+      const taskDate = hasDueDate ? new Date(task.dueDate) : null;
+      const isOverdue = hasDueDate && taskDate < now && !task.completed;
+
+      const matchesDate =
+        dateFilter === 'all' ||
+        (dateFilter === 'today' && hasDueDate && isToday(taskDate)) ||
+        (dateFilter === 'week' && hasDueDate && isThisWeek(taskDate)) ||
+        (dateFilter === 'overdue' && isOverdue);
+
+      return matchesSearch && matchesPriority && matchesStatus && matchesDate;
     })
     .sort((a, b) => {
       switch (sortBy) {
@@ -84,16 +99,12 @@ const Dashboard = () => {
     });
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-lg text-muted-foreground">Loading tasks...</div>
-      </div>
-    );
+    return <LoadingScreen message="Loading your tasks..." />;
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/40 to-background">
+      <header className="border-b border-border/50 bg-card/60 backdrop-blur-md sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -173,7 +184,47 @@ const Dashboard = () => {
               <SelectItem value="dueDate">Due Date</SelectItem>
             </SelectContent>
           </Select>
-          <div className="flex gap-2 ml-auto">
+          <div className="flex items-center gap-2 ml-auto">
+            <div className="hidden md:flex items-center gap-1 rounded-full bg-card/80 px-2 py-1 border border-border/60">
+              <CalendarRange className="h-4 w-4 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground font-medium">Quick date filters</span>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant={dateFilter === 'all' ? 'default' : 'outline'}
+                size="sm"
+                className="text-xs hover-scale"
+                onClick={() => setDateFilter('all')}
+              >
+                All
+              </Button>
+              <Button
+                variant={dateFilter === 'today' ? 'default' : 'outline'}
+                size="sm"
+                className="text-xs hover-scale"
+                onClick={() => setDateFilter('today')}
+              >
+                Today
+              </Button>
+              <Button
+                variant={dateFilter === 'week' ? 'default' : 'outline'}
+                size="sm"
+                className="text-xs hover-scale"
+                onClick={() => setDateFilter('week')}
+              >
+                This week
+              </Button>
+              <Button
+                variant={dateFilter === 'overdue' ? 'default' : 'outline'}
+                size="sm"
+                className="text-xs hover-scale"
+                onClick={() => setDateFilter('overdue')}
+              >
+                Overdue
+              </Button>
+            </div>
+          </div>
+          <div className="flex gap-2">
             <Button
               variant={viewMode === 'grid' ? 'default' : 'outline'}
               size="icon"
